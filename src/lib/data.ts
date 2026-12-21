@@ -330,7 +330,6 @@ export const DADOS: Record<string, EmpresaData> = {
     ],
     usuarios: [
       { nome: "Marcelo", cargo: "Dono / Administrador", acesso: "Total", status: "Ativo" },
-      { nome: "Léo", cargo: "Sócio", acesso: "Total", status: "Ativo" },
       { nome: "Agente Ranzinza", cargo: "Assistente virtual (IA)", acesso: "Operação automática", status: "Ativo" },
     ],
     agente: {
