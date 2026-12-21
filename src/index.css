@@ -24,7 +24,7 @@ body {
   background-color: #03200f;
   background-image:
     linear-gradient(180deg, rgba(2, 24, 13, 0.30) 0%, rgba(4, 18, 34, 0) 26%, rgba(4, 18, 34, 0) 70%, rgba(2, 20, 10, 0.45) 100%),
-    url("/wallpaper-desktop.webp");
+    url("./assets/wallpaper-desktop.webp");
   background-size: cover;
   background-position: center;
 }
@@ -32,7 +32,7 @@ body {
   background-color: #03200f;
   background-image:
     linear-gradient(180deg, rgba(2, 24, 13, 0.34) 0%, rgba(4, 18, 34, 0) 30%, rgba(4, 18, 34, 0) 62%, rgba(2, 20, 10, 0.5) 100%),
-    url("/wallpaper-mobile.webp");
+    url("./assets/wallpaper-mobile.webp");
   background-size: cover;
   background-position: center;
 }

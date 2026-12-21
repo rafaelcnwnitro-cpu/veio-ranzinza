@@ -6,7 +6,7 @@ export const tileBg = (color: string, color2?: string) =>
   `linear-gradient(135deg, ${color} 0%, ${color2 || color} 100%)`;
 
 /** Logomarca do Véio Ranzinza: a foto de perfil do Marcelo. */
-export const LOGO_PRINCIPAL = "/logo-veio.jpg";
+export const LOGO_PRINCIPAL = `${import.meta.env.BASE_URL}logo-veio.jpg`;
 
 /**
  * Placa branca arredondada para exibir a logomarca real sem o "retângulo

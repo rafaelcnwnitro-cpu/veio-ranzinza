@@ -8,12 +8,13 @@ import { LogoPlaque, LOGO_PRINCIPAL } from "../lib/ui";
  * como logomarca em placa branca, relógio grande e cartão do usuário em
  * vidro. Um clique entra — sem senha (demonstração).
  */
+const B = import.meta.env.BASE_URL;
 const SLIDES = [
-  { img: "/slide-estadio.webp", legenda: "Futebol de verdade", detalhe: "As figurinhas que marcaram gerações, num catálogo só" },
-  { img: "/slide-album.webp", legenda: "Álbuns e kits sem colar", detalhe: "Mundial de 1990, Brasileirão de 1962, Copa América de 1995…" },
-  { img: "/slide-raras.webp", legenda: "Raridades de colecionador", detalhe: "Peças únicas com foto, valor e localização exata no estoque" },
-  { img: "/slide-loja.webp", legenda: "A loja do Véio Ranzinza", detalhe: "Compra e venda de figurinhas colecionáveis — distribuidor exclusivo" },
-  { img: "/wallpaper-desktop.webp", legenda: "Véio Ranzinza", detalhe: "Atendimento, vendas, envios e financeiro rodando sozinhos" },
+  { img: `${B}slide-estadio.webp`, legenda: "Futebol de verdade", detalhe: "As figurinhas que marcaram gerações, num catálogo só" },
+  { img: `${B}slide-album.webp`, legenda: "Álbuns e kits sem colar", detalhe: "Mundial de 1990, Brasileirão de 1962, Copa América de 1995…" },
+  { img: `${B}slide-raras.webp`, legenda: "Raridades de colecionador", detalhe: "Peças únicas com foto, valor e localização exata no estoque" },
+  { img: `${B}slide-loja.webp`, legenda: "A loja do Véio Ranzinza", detalhe: "Compra e venda de figurinhas colecionáveis — distribuidor exclusivo" },
+  { img: `${B}wallpaper-desktop.webp`, legenda: "Véio Ranzinza", detalhe: "Atendimento, vendas, envios e financeiro rodando sozinhos" },
 ];
 
 export default function Cover({ onEnter }: { onEnter: () => void }) {

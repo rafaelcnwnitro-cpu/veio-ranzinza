@@ -1,0 +1,1 @@
+{"rewrites":[{"destination":"/","source":"/sistema"},{"destination":"/:path*","source":"/sistema/:path*"}]}
