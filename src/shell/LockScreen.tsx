@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Lock, ArrowRight } from "lucide-react";
 import { LOGO_PRINCIPAL } from "../lib/ui";
-import { SENHA_SISTEMA } from "../lib/auth";
+import { senhaVigente } from "../lib/auth";
 
 /*
  * Tela de bloqueio estilo "login do Windows": papel de parede desfocado,
  * avatar redondo com a foto do Véio Ranzinza, nome e campo de senha.
- * A senha fica em src/lib/auth.ts (SENHA_SISTEMA) — é lá que se troca.
+ * Valida contra a senha vigente deste aparelho (override das Configurações,
+ * se houver; senão a SENHA_SISTEMA de src/lib/auth.ts).
  */
 const B = import.meta.env.BASE_URL;
 
@@ -16,7 +17,7 @@ export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 
   function tentar(e: React.FormEvent) {
     e.preventDefault();
-    if (senha === SENHA_SISTEMA) {
+    if (senha === senhaVigente()) {
       onUnlock();
     } else {
       setErro(true);

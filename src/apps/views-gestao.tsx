@@ -1,10 +1,13 @@
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from "recharts";
+import { useState } from "react";
 import {
   PackageSearch, Truck, Megaphone, FileBarChart, Settings, Pin, User, BellRing, CheckCircle2,
+  KeyRound, RotateCcw,
 } from "lucide-react";
 import type { Empresa, EmpresaData } from "../lib/data";
+import { senhaVigente, temSenhaOverride, definirSenhaOverride, limparSenhaOverride } from "../lib/auth";
 import { Card, SectionTitle, PageHeader, Kpi, Badge, BarraProgresso, fmt, moeda, tooltipStyle } from "../lib/ui";
 
 type P = { d: EmpresaData; e: Empresa };
@@ -162,6 +165,102 @@ export function Relatorios({ d }: P) {
   );
 }
 
+const inputCls = "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100";
+
+/** Troca da senha de acesso da tela de bloqueio — vale só neste aparelho. */
+function SegurancaSenha() {
+  const [atual, setAtual] = useState("");
+  const [nova, setNova] = useState("");
+  const [confirma, setConfirma] = useState("");
+  const [erro, setErro] = useState("");
+  const [ok, setOk] = useState(false);
+  const [comOverride, setComOverride] = useState(() => temSenhaOverride());
+  const [atualRestauro, setAtualRestauro] = useState("");
+  const [erroRestauro, setErroRestauro] = useState("");
+  const [okRestauro, setOkRestauro] = useState(false);
+
+  function trocar(e: React.FormEvent) {
+    e.preventDefault();
+    setOk(false);
+    if (atual !== senhaVigente()) { setErro("Senha atual incorreta."); return; }
+    if (nova.length < 6) { setErro("A nova senha precisa de pelo menos 6 caracteres."); return; }
+    if (nova !== confirma) { setErro("A confirmação não bate com a nova senha."); return; }
+    definirSenhaOverride(nova);
+    setComOverride(true);
+    setAtual(""); setNova(""); setConfirma("");
+    setErro("");
+    setOk(true);
+  }
+
+  function restaurar(e: React.FormEvent) {
+    e.preventDefault();
+    setOkRestauro(false);
+    if (atualRestauro !== senhaVigente()) { setErroRestauro("Senha incorreta: confira a senha vigente."); return; }
+    limparSenhaOverride();
+    setComOverride(false);
+    setAtualRestauro("");
+    setErroRestauro("");
+    setOkRestauro(true);
+  }
+
+  return (
+    <Card>
+      <SectionTitle>Segurança — Senha de acesso</SectionTitle>
+      <form onSubmit={trocar} className="space-y-3 max-w-md">
+        <div>
+          <label className="block text-xs font-semibold text-slate-500 mb-1.5" htmlFor="senha-atual">Senha atual</label>
+          <input id="senha-atual" type="password" value={atual} onChange={(e) => { setAtual(e.target.value); setErro(""); setOk(false); }} className={inputCls} autoComplete="current-password" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-slate-500 mb-1.5" htmlFor="senha-nova">Nova senha</label>
+          <input id="senha-nova" type="password" value={nova} onChange={(e) => { setNova(e.target.value); setErro(""); setOk(false); }} className={inputCls} autoComplete="new-password" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-slate-500 mb-1.5" htmlFor="senha-confirma">Confirmar nova senha</label>
+          <input id="senha-confirma" type="password" value={confirma} onChange={(e) => { setConfirma(e.target.value); setErro(""); setOk(false); }} className={inputCls} autoComplete="new-password" />
+        </div>
+        {erro && <p className="text-[13px] font-semibold text-red-600">{erro}</p>}
+        {ok && (
+          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-700">
+            <CheckCircle2 className="w-4 h-4 shrink-0" /> Senha trocada com sucesso — já vale neste aparelho no próximo bloqueio.
+          </p>
+        )}
+        <button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-[#052e16] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-125 active:scale-[0.98]">
+          <KeyRound className="w-4 h-4" /> Trocar senha
+        </button>
+      </form>
+
+      <p className="mt-4 text-xs leading-relaxed text-slate-400 max-w-md">
+        A troca vale neste aparelho/navegador. Nos outros aparelhos, continua a senha padrão até a fase do login no servidor.
+      </p>
+
+      <div className="mt-5 border-t border-slate-100 pt-4 max-w-md">
+        <div className="text-[13px] font-bold text-slate-700 mb-1">Restaurar senha padrão</div>
+        {comOverride ? (
+          <form onSubmit={restaurar} className="space-y-3">
+            <p className="text-xs text-slate-500 leading-relaxed">Este aparelho está com uma senha própria. Para voltar à senha padrão, confirme a senha vigente:</p>
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1.5" htmlFor="senha-restauro">Senha vigente</label>
+              <input id="senha-restauro" type="password" value={atualRestauro} onChange={(e) => { setAtualRestauro(e.target.value); setErroRestauro(""); setOkRestauro(false); }} className={inputCls} autoComplete="current-password" />
+            </div>
+            {erroRestauro && <p className="text-[13px] font-semibold text-red-600">{erroRestauro}</p>}
+            <button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-200 active:scale-[0.98]">
+              <RotateCcw className="w-4 h-4" /> Restaurar senha padrão
+            </button>
+          </form>
+        ) : (
+          <p className="text-xs text-slate-500 leading-relaxed">Este aparelho já usa a senha padrão do sistema.</p>
+        )}
+        {okRestauro && (
+          <p className="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-emerald-700">
+            <CheckCircle2 className="w-4 h-4 shrink-0" /> Senha padrão restaurada neste aparelho.
+          </p>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 export function Config({ d }: P) {
   return (
     <div className="space-y-4">
@@ -186,6 +285,7 @@ export function Config({ d }: P) {
           </p>
         </div>
       </Card>
+      <SegurancaSenha />
     </div>
   );
 }
