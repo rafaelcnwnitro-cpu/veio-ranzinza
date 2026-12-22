@@ -6,7 +6,7 @@ import { LogoPlaque, LOGO_PRINCIPAL } from "../lib/ui";
  * Tela inicial estilo "Windows Spotlight": slideshow de fotos do universo
  * do futebol e das figurinhas (crossfade + zoom lento), a foto do Marcelo
  * como logomarca em placa branca, relógio grande e cartão do usuário em
- * vidro. Um clique entra — sem senha (demonstração).
+ * vidro. Um clique entra (a senha é pedida antes, na tela de login).
  */
 const B = import.meta.env.BASE_URL;
 const SLIDES = [
@@ -78,7 +78,7 @@ export default function Cover({ onEnter }: { onEnter: () => void }) {
           >
             <MousePointerClick className="w-5 h-5" /> Entrar no sistema
           </button>
-          <div className="mt-2.5 text-[11px] text-white/55">Demonstração — clique para entrar</div>
+          <div className="mt-2.5 text-[11px] text-white/55">Sistema online — dados reais da loja</div>
         </div>
       </div>
 

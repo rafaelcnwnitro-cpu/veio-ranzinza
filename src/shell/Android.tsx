@@ -3,8 +3,9 @@ import {
   ArrowLeft, Circle, Square, Signal, Wifi, BatteryFull, X, Building2, Power, Lock,
 } from "lucide-react";
 import {
-  EMPRESAS, NAV_TREE, DADOS, type Empresa, type NavNode, type ViewId,
+  EMPRESAS, NAV_TREE, type Empresa, type NavNode, type ViewId,
 } from "../lib/data";
+import { useDadosOnline, pedidosDeHoje, avisosPendentes, enviosEmTransito } from "../lib/api";
 import { VIEWS } from "../apps/views";
 import { tileBg, LogoPlaque, LOGO_PRINCIPAL } from "../lib/ui";
 
@@ -40,6 +41,7 @@ export default function Android({ empresa, onEmpresa, onExit, onLock }: {
   empresa: Empresa; onEmpresa: (e: Empresa) => void; onExit: () => void; onLock: () => void;
 }) {
   const now = useClock();
+  const { dados } = useDadosOnline();
   const [folderStack, setFolderStack] = useState<NavNode[]>([]);
   const [app, setApp] = useState<NavNode | null>(null);
   const [opened, setOpened] = useState<NavNode[]>([]);
@@ -93,7 +95,9 @@ export default function Android({ empresa, onEmpresa, onExit, onLock }: {
                   <LogoPlaque src={LOGO_PRINCIPAL} alt="Véio Ranzinza Figurinhas" imgClass="h-8" suave className="shrink-0" />
                 )}
               </div>
-              <div className="flex-1 overflow-auto p-3.5"><div key={String(o.view) + empresa.id} className="view-in"><V d={DADOS[empresa.id]} e={empresa} /></div></div>
+              <div className="flex-1 overflow-auto p-3.5">{dados
+                ? <div key={String(o.view) + empresa.id} className="view-in"><V d={dados} e={empresa} /></div>
+                : <div className="h-full flex items-center justify-center text-sm font-medium text-slate-400 py-16">Carregando os dados do sistema…</div>}</div>
             </div>
           ) : null;
         })}
@@ -120,13 +124,13 @@ export default function Android({ empresa, onEmpresa, onExit, onLock }: {
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-300"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot" /> AGENTE ATIVO</span>
                 </div>
                 <div className="flex gap-2 mt-3 text-center">
-                  <div className="flex-1 bg-white/10 rounded-2xl py-2.5"><div className="text-lg font-extrabold leading-none">{DADOS[empresa.id].kpis.itensCatalogo}</div><div className="text-[9px] font-bold text-white/60 mt-1">ITENS</div></div>
-                  <div className="flex-1 bg-white/10 rounded-2xl py-2.5"><div className="text-lg font-extrabold leading-none">{DADOS[empresa.id].kpis.pedidosHoje}</div><div className="text-[9px] font-bold text-white/60 mt-1">PEDIDOS</div></div>
-                  <div className="flex-1 bg-white/10 rounded-2xl py-2.5"><div className="text-lg font-extrabold leading-none">{DADOS[empresa.id].kpis.enviosTransito}</div><div className="text-[9px] font-bold text-white/60 mt-1">ENVIOS</div></div>
-                  <div className="flex-1 bg-white/10 rounded-2xl py-2.5"><div className="text-lg font-extrabold leading-none text-amber-300">{DADOS[empresa.id].kpis.alertas}</div><div className="text-[9px] font-bold text-white/60 mt-1">ALERTAS</div></div>
+                  <div className="flex-1 bg-white/10 rounded-2xl py-2.5"><div className="text-lg font-extrabold leading-none">{dados ? dados.catalogo.length : "–"}</div><div className="text-[9px] font-bold text-white/60 mt-1">ITENS</div></div>
+                  <div className="flex-1 bg-white/10 rounded-2xl py-2.5"><div className="text-lg font-extrabold leading-none">{dados ? pedidosDeHoje(dados.pedidos).length : "–"}</div><div className="text-[9px] font-bold text-white/60 mt-1">PEDIDOS</div></div>
+                  <div className="flex-1 bg-white/10 rounded-2xl py-2.5"><div className="text-lg font-extrabold leading-none">{dados ? enviosEmTransito(dados.pedidos).length : "–"}</div><div className="text-[9px] font-bold text-white/60 mt-1">ENVIOS</div></div>
+                  <div className="flex-1 bg-white/10 rounded-2xl py-2.5"><div className="text-lg font-extrabold leading-none text-amber-300">{dados ? avisosPendentes(dados.avisos).length : "–"}</div><div className="text-[9px] font-bold text-white/60 mt-1">ALERTAS</div></div>
                 </div>
                 <div className="text-[11px] text-white/75 leading-relaxed mt-3 border-t border-white/10 pt-2.5">
-                  <strong className="text-white">Agente Ranzinza:</strong> {DADOS[empresa.id].agente.atividades[0]?.texto ?? "acompanhando a operação."}
+                  <strong className="text-white">Agente Ranzinza:</strong> {dados?.avisos[0]?.mensagem ?? "acompanhando a operação."}
                 </div>
               </div>
             </div>
@@ -156,7 +160,7 @@ export default function Android({ empresa, onEmpresa, onExit, onLock }: {
                 <span className="text-[11px] text-white font-medium drop-shadow-md">Sair</span>
               </button>
             </div>
-            <p className="text-center text-[11px] text-white/50 mt-8 px-8">Toque numa pasta para ver as telas dentro dela. Dados de demonstração.</p>
+            <p className="text-center text-[11px] text-white/50 mt-8 px-8">Toque numa pasta para ver as telas dentro dela.</p>
           </div>
         )}
 

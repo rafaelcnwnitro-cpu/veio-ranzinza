@@ -3,8 +3,9 @@ import {
   Minus, Square, X, ChevronLeft, ChevronRight, LayoutGrid, Power, Lock, Building2, Search,
 } from "lucide-react";
 import {
-  EMPRESAS, NAV_TREE, DADOS, findNode, type Empresa, type NavNode, type ViewId,
+  EMPRESAS, NAV_TREE, findNode, type Empresa, type NavNode, type ViewId,
 } from "../lib/data";
+import { useDadosOnline, pedidosDeHoje, avisosPendentes } from "../lib/api";
 import { VIEWS } from "../apps/views";
 import { tileBg, LogoPlaque, LOGO_PRINCIPAL } from "../lib/ui";
 
@@ -57,6 +58,7 @@ function NodeTile({ node, onOpen, large }: { node: NavNode; onOpen: (n: NavNode)
 export default function Desktop({ empresa, onEmpresa, onExit, onLock }: {
   empresa: Empresa; onEmpresa: (e: Empresa) => void; onExit: () => void; onLock: () => void;
 }) {
+  const { dados } = useDadosOnline();
   const [wins, setWins] = useState<Win[]>([]);
   const [zTop, setZTop] = useState(10);
   const [start, setStart] = useState(false);
@@ -144,7 +146,7 @@ export default function Desktop({ empresa, onEmpresa, onExit, onLock }: {
       {/* Logomarca real no canto */}
       <div className="absolute bottom-20 right-6 text-right pointer-events-none">
         <LogoPlaque src={LOGO_PRINCIPAL} alt="Véio Ranzinza Figurinhas" imgClass="h-11" />
-        <div className="text-[11px] font-semibold tracking-[0.22em] text-white/60 mt-2 [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">FIGURINHAS COLECIONÁVEIS · DEMONSTRAÇÃO</div>
+        <div className="text-[11px] font-semibold tracking-[0.22em] text-white/60 mt-2 [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">FIGURINHAS COLECIONÁVEIS</div>
       </div>
 
       {/* Widget da área de trabalho */}
@@ -156,12 +158,12 @@ export default function Desktop({ empresa, onEmpresa, onExit, onLock }: {
         <div className="font-extrabold text-[15px] leading-snug mt-1.5">{empresa.nome}</div>
         <div className="text-[11px] text-white/60">{empresa.cidade} · {empresa.cnpj}</div>
         <div className="grid grid-cols-3 gap-2 mt-3.5 text-center">
-          <div className="bg-white/10 rounded-2xl py-2"><div className="text-base font-extrabold leading-none">{DADOS[empresa.id].kpis.itensCatalogo}</div><div className="text-[9px] font-bold text-white/60 mt-1">ITENS</div></div>
-          <div className="bg-white/10 rounded-2xl py-2"><div className="text-base font-extrabold leading-none">{DADOS[empresa.id].kpis.pedidosHoje}</div><div className="text-[9px] font-bold text-white/60 mt-1">PEDIDOS HOJE</div></div>
-          <div className="bg-white/10 rounded-2xl py-2"><div className="text-base font-extrabold leading-none text-amber-300">{DADOS[empresa.id].kpis.alertas}</div><div className="text-[9px] font-bold text-white/60 mt-1">ALERTAS</div></div>
+          <div className="bg-white/10 rounded-2xl py-2"><div className="text-base font-extrabold leading-none">{dados ? dados.catalogo.length : "–"}</div><div className="text-[9px] font-bold text-white/60 mt-1">ITENS</div></div>
+          <div className="bg-white/10 rounded-2xl py-2"><div className="text-base font-extrabold leading-none">{dados ? pedidosDeHoje(dados.pedidos).length : "–"}</div><div className="text-[9px] font-bold text-white/60 mt-1">PEDIDOS HOJE</div></div>
+          <div className="bg-white/10 rounded-2xl py-2"><div className="text-base font-extrabold leading-none text-amber-300">{dados ? avisosPendentes(dados.avisos).length : "–"}</div><div className="text-[9px] font-bold text-white/60 mt-1">ALERTAS</div></div>
         </div>
         <div className="text-[11px] text-white/70 leading-relaxed mt-3 border-t border-white/10 pt-2.5">
-          <strong className="text-white">Agente Ranzinza:</strong> {DADOS[empresa.id].agente.atividades[0]?.texto ?? "acompanhando a operação."}
+          <strong className="text-white">Agente Ranzinza:</strong> {dados?.avisos[0]?.mensagem ?? "acompanhando a operação."}
         </div>
       </div>
 
@@ -233,7 +235,7 @@ export default function Desktop({ empresa, onEmpresa, onExit, onLock }: {
                     ))}
                   </div>
                   {!!(folder.children || []).length && (folder.children || []).every((c) => !c.children) && (
-                    <p className="text-xs text-slate-400 mt-4 px-1">Clique num item para abrir a tela. Os dados são de demonstração.</p>
+                    <p className="text-xs text-slate-400 mt-4 px-1">Clique num item para abrir a tela.</p>
                   )}
                 </div>
                 <div className="px-3 py-1.5 border-t border-slate-200 text-[11px] text-slate-400 bg-slate-50">
@@ -242,7 +244,9 @@ export default function Desktop({ empresa, onEmpresa, onExit, onLock }: {
               </div>
             ) : (
               <div className="flex-1 overflow-auto p-4 md:p-5 bg-slate-100/60" style={{ pointerEvents: drag || rs ? "none" : "auto" }}>
-                {View && <div key={win.view + empresa.id} className="view-in"><View d={DADOS[empresa.id]} e={empresa} /></div>}
+                {View && (dados
+                  ? <div key={win.view + empresa.id} className="view-in"><View d={dados} e={empresa} /></div>
+                  : <div className="h-full flex items-center justify-center text-sm font-medium text-slate-400 py-16">Carregando os dados do sistema…</div>)}
               </div>
             )}
 

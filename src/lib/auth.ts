@@ -1,47 +1,40 @@
 /*
- * SENHA DO SISTEMA — a senha padrão é a constante SENHA_SISTEMA, aqui embaixo.
- * Altere o valor e publique de novo para mudar a padrão de todos os aparelhos.
- *
- * Além da padrão, a tela Configurações → "Segurança — Senha de acesso" grava
- * um OVERRIDE no localStorage DESTE aparelho/navegador: se ele existir, a tela
- * de bloqueio valida contra o override; senão, contra a SENHA_SISTEMA.
- * (Bloqueio simples de demonstração: front-end, não é autenticação de verdade.)
+ * LOGIN DO SISTEMA (fase online) — a senha NÃO mora mais no front:
+ * ela é conferida no servidor (POST /auth/login da api-veio) e aqui
+ * fica guardado só o TOKEN de sessão (sessionStorage: fechar a aba
+ * encerra; o servidor apaga a sessão no logout e ela expira em 7 dias).
  */
-export const SENHA_SISTEMA = "ranzinza2026";
+export const TOKEN_CHAVE = "veio_sessao_token";
 
-/* Chave da sessão: desbloqueado vale só enquanto a aba estiver aberta. */
-export const SESSAO_CHAVE = "veio-ranzinza-desbloqueado";
-
-/* Chave do override de senha trocada neste aparelho (Configurações). */
+/*
+ * Chave do override de senha por aparelho, da fase de demonstração.
+ * Ela é APAGADA na abertura do sistema (purgarSenhaAntiga) pra não
+ * restar senha velha gravada em navegador nenhum.
+ */
 export const SENHA_OVERRIDE_CHAVE = "veio_senha_override";
 
-/** Senha que vale neste aparelho: o override, se houver; senão a padrão. */
-export function senhaVigente(): string {
+export function tokenSessao(): string | null {
   try {
-    return localStorage.getItem(SENHA_OVERRIDE_CHAVE) || SENHA_SISTEMA;
+    return sessionStorage.getItem(TOKEN_CHAVE);
   } catch {
-    return SENHA_SISTEMA;
+    return null;
   }
 }
 
-/** Há uma senha própria gravada neste aparelho? */
-export function temSenhaOverride(): boolean {
+export function guardarToken(token: string) {
   try {
-    return !!localStorage.getItem(SENHA_OVERRIDE_CHAVE);
-  } catch {
-    return false;
-  }
+    sessionStorage.setItem(TOKEN_CHAVE, token);
+  } catch { /* armazenamento indisponível: a sessão não persiste */ }
 }
 
-/** Grava a nova senha só neste aparelho/navegador. */
-export function definirSenhaOverride(nova: string) {
+export function limparToken() {
   try {
-    localStorage.setItem(SENHA_OVERRIDE_CHAVE, nova);
-  } catch { /* armazenamento indisponível: a troca simplesmente não persiste */ }
+    sessionStorage.removeItem(TOKEN_CHAVE);
+  } catch { /* idem */ }
 }
 
-/** Apaga o override: este aparelho volta a usar a SENHA_SISTEMA. */
-export function limparSenhaOverride() {
+/** Apaga o resto da senha antiga (override local da fase demo). */
+export function purgarSenhaAntiga() {
   try {
     localStorage.removeItem(SENHA_OVERRIDE_CHAVE);
   } catch { /* idem */ }

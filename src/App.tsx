@@ -4,7 +4,8 @@ import LockScreen from "./shell/LockScreen";
 import Desktop from "./shell/Desktop";
 import Android from "./shell/Android";
 import { EMPRESAS, type Empresa } from "./lib/data";
-import { SESSAO_CHAVE } from "./lib/auth";
+import { tokenSessao, purgarSenhaAntiga } from "./lib/auth";
+import { logout, registrarPerdaDeSessao } from "./lib/api";
 
 function useIsMobile() {
   const [m, setM] = useState(() => window.matchMedia("(max-width: 820px)").matches);
@@ -18,26 +19,30 @@ function useIsMobile() {
 }
 
 export default function App() {
-  /* Bloqueio por senha: desbloqueado vale só nesta aba (sessionStorage) —
-     recarregar a página mantém, fechar a aba pede a senha de novo. */
-  const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(SESSAO_CHAVE) === "1");
+  /* Login de verdade (servidor): desbloqueado = existe token de sessão.
+     A sessão vive no sessionStorage (fechar a aba encerra) e o servidor
+     a apaga no logout / quando expira (7 dias). */
+  const [unlocked, setUnlocked] = useState(() => !!tokenSessao());
   const [entered, setEntered] = useState(false);
   const [empresa, setEmpresa] = useState<Empresa>(EMPRESAS[0]);
   const isMobile = useIsMobile();
 
+  useEffect(() => {
+    /* Some com o resto da senha antiga (override local da fase demo). */
+    purgarSenhaAntiga();
+    /* Se o servidor recusar a sessão (401), volta pra tela de entrada. */
+    registrarPerdaDeSessao(() => {
+      setEntered(false);
+      setUnlocked(false);
+    });
+  }, []);
+
   if (!unlocked) {
-    return (
-      <LockScreen
-        onUnlock={() => {
-          sessionStorage.setItem(SESSAO_CHAVE, "1");
-          setUnlocked(true);
-        }}
-      />
-    );
+    return <LockScreen onUnlock={() => setUnlocked(true)} />;
   }
   if (!entered) return <Cover onEnter={() => setEntered(true)} />;
   const lock = () => {
-    sessionStorage.removeItem(SESSAO_CHAVE);
+    void logout();
     setEntered(false);
     setUnlocked(false);
   };

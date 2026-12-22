@@ -1,27 +1,39 @@
 import { useState } from "react";
 import { Lock, ArrowRight } from "lucide-react";
 import { LOGO_PRINCIPAL } from "../lib/ui";
-import { senhaVigente } from "../lib/auth";
+import { login, ErroApi } from "../lib/api";
 
 /*
- * Tela de bloqueio estilo "login do Windows": papel de parede desfocado,
+ * Tela de entrada estilo "login do Windows": papel de parede desfocado,
  * avatar redondo com a foto do Véio Ranzinza, nome e campo de senha.
- * Valida contra a senha vigente deste aparelho (override das Configurações,
- * se houver; senão a SENHA_SISTEMA de src/lib/auth.ts).
+ * A senha é conferida NO SERVIDOR (POST /auth/login da api-veio);
+ * em caso de sucesso, o token de sessão fica no sessionStorage.
  */
 const B = import.meta.env.BASE_URL;
 
 export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   const [senha, setSenha] = useState("");
-  const [erro, setErro] = useState(false);
+  const [erro, setErro] = useState("");
+  const [entrando, setEntrando] = useState(false);
 
-  function tentar(e: React.FormEvent) {
+  async function tentar(e: React.FormEvent) {
     e.preventDefault();
-    if (senha === senhaVigente()) {
+    if (entrando) return;
+    setEntrando(true);
+    setErro("");
+    try {
+      await login(senha);
       onUnlock();
-    } else {
-      setErro(true);
+    } catch (err) {
+      if (err instanceof ErroApi && err.status === 401) {
+        setErro("Senha incorreta");
+      } else if (err instanceof ErroApi) {
+        setErro(err.message);
+      } else {
+        setErro("Erro ao entrar. Tente de novo.");
+      }
       setSenha("");
+      setEntrando(false);
     }
   }
 
@@ -52,7 +64,8 @@ export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
               type="password"
               value={senha}
               autoFocus
-              onChange={(e) => { setSenha(e.target.value); setErro(false); }}
+              disabled={entrando}
+              onChange={(e) => { setSenha(e.target.value); setErro(""); }}
               placeholder="Senha"
               aria-label="Senha"
               className="flex-1 min-w-0 px-3 py-3 text-[15px] text-slate-800 placeholder:text-slate-400 bg-transparent outline-none"
@@ -60,14 +73,15 @@ export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
             <button
               type="submit"
               aria-label="Entrar"
-              className="m-1 w-9 h-9 shrink-0 rounded-full bg-[#052e16] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition"
+              disabled={entrando}
+              className="m-1 w-9 h-9 shrink-0 rounded-full bg-[#052e16] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition disabled:opacity-60"
             >
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
           {erro
-            ? <div className="mt-3 text-center text-sm font-medium text-red-300 drop-shadow">Senha incorreta</div>
-            : <div className="mt-3 text-center text-xs text-white/55">Digite a senha para entrar no sistema</div>}
+            ? <div className="mt-3 text-center text-sm font-medium text-red-300 drop-shadow">{erro}</div>
+            : <div className="mt-3 text-center text-xs text-white/55">{entrando ? "Conferindo a senha…" : "Digite a senha para entrar no sistema"}</div>}
         </div>
       </form>
 
