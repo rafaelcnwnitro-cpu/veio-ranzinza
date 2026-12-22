@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft, Circle, Square, Signal, Wifi, BatteryFull, X, Building2, Power,
+  ArrowLeft, Circle, Square, Signal, Wifi, BatteryFull, X, Building2, Power, Lock,
 } from "lucide-react";
 import {
   EMPRESAS, NAV_TREE, DADOS, type Empresa, type NavNode, type ViewId,
@@ -36,8 +36,8 @@ function AppIcon({ node, onOpen }: { node: NavNode; onOpen: (n: NavNode) => void
   );
 }
 
-export default function Android({ empresa, onEmpresa, onExit }: {
-  empresa: Empresa; onEmpresa: (e: Empresa) => void; onExit: () => void;
+export default function Android({ empresa, onEmpresa, onExit, onLock }: {
+  empresa: Empresa; onEmpresa: (e: Empresa) => void; onExit: () => void; onLock: () => void;
 }) {
   const now = useClock();
   const [folderStack, setFolderStack] = useState<NavNode[]>([]);
@@ -147,6 +147,10 @@ export default function Android({ empresa, onEmpresa, onExit }: {
             {/* Grade de pastas e apps */}
             <div className="grid grid-cols-4 gap-y-5 gap-x-2 px-4 mt-6 content-start">
               {NAV_TREE.map((node) => <AppIcon key={node.id} node={node} onOpen={openNode} />)}
+              <button onClick={onLock} className="flex flex-col items-center gap-1 active:scale-95 transition">
+                <span className="w-14 h-14 rounded-[18px] bg-slate-600/85 flex items-center justify-center text-white shadow-lg"><Lock className="w-7 h-7" /></span>
+                <span className="text-[11px] text-white font-medium drop-shadow-md">Bloquear</span>
+              </button>
               <button onClick={onExit} className="flex flex-col items-center gap-1 active:scale-95 transition">
                 <span className="w-14 h-14 rounded-[18px] bg-red-500/85 flex items-center justify-center text-white shadow-lg"><Power className="w-7 h-7" /></span>
                 <span className="text-[11px] text-white font-medium drop-shadow-md">Sair</span>

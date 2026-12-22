@@ -78,7 +78,7 @@ export default function Cover({ onEnter }: { onEnter: () => void }) {
           >
             <MousePointerClick className="w-5 h-5" /> Entrar no sistema
           </button>
-          <div className="mt-2.5 text-[11px] text-white/55">Demonstração — clique para entrar, sem senha</div>
+          <div className="mt-2.5 text-[11px] text-white/55">Demonstração — clique para entrar</div>
         </div>
       </div>
 

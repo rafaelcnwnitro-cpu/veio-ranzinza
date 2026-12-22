@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Minus, Square, X, ChevronLeft, ChevronRight, LayoutGrid, Power, Building2, Search,
+  Minus, Square, X, ChevronLeft, ChevronRight, LayoutGrid, Power, Lock, Building2, Search,
 } from "lucide-react";
 import {
   EMPRESAS, NAV_TREE, DADOS, findNode, type Empresa, type NavNode, type ViewId,
@@ -54,8 +54,8 @@ function NodeTile({ node, onOpen, large }: { node: NavNode; onOpen: (n: NavNode)
   );
 }
 
-export default function Desktop({ empresa, onEmpresa, onExit }: {
-  empresa: Empresa; onEmpresa: (e: Empresa) => void; onExit: () => void;
+export default function Desktop({ empresa, onEmpresa, onExit, onLock }: {
+  empresa: Empresa; onEmpresa: (e: Empresa) => void; onExit: () => void; onLock: () => void;
 }) {
   const [wins, setWins] = useState<Win[]>([]);
   const [zTop, setZTop] = useState(10);
@@ -288,9 +288,14 @@ export default function Desktop({ empresa, onEmpresa, onExit }: {
               <span className="w-8 h-8 rounded-full bg-[#052e16] text-white flex items-center justify-center font-bold text-xs">M</span>
               Marcelo · Administrador
             </div>
-            <button onClick={onExit} className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-red-600 px-3 py-1.5 rounded-lg hover:bg-red-50 transition">
-              <Power className="w-4 h-4" /> Sair
-            </button>
+            <div className="flex items-center gap-1">
+              <button onClick={onLock} title="Bloquear" className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">
+                <Lock className="w-4 h-4" /> Bloquear
+              </button>
+              <button onClick={onExit} className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-red-600 px-3 py-1.5 rounded-lg hover:bg-red-50 transition">
+                <Power className="w-4 h-4" /> Sair
+              </button>
+            </div>
           </div>
         </div>
       )}
