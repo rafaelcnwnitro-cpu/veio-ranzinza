@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import type { Empresa, EmpresaData, ViewId } from "../lib/data";
-import { Dashboard, Catalogo, Vendas, Atendimento, Logistica } from "./views-operacao";
+import { Dashboard, Catalogo, Vendas, Atendimento, Logistica, Rifas } from "./views-operacao";
 import { Receber, Pagar, Fluxo, Dre, Notas, Agente } from "./views-admin";
 import { Fornecedores, Campanhas, Relatorios, Config } from "./views-gestao";
 
@@ -12,6 +12,7 @@ export const VIEWS: Record<ViewId, ComponentType<ViewProps>> = {
   catalogo: Catalogo,
   vendas: Vendas,
   atendimento: Atendimento,
+  rifas: Rifas,
   logistica: Logistica,
   fornecedores: Fornecedores,
   receber: Receber,

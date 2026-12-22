@@ -1,9 +1,11 @@
+import { useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line,
 } from "recharts";
 import {
   Trophy, ShoppingCart, MessageCircle, Truck, Bell, MapPin, Check, Clock,
   AlertTriangle, Info, CheckCircle2, Sparkles, Search, PackageCheck, Camera,
+  Ticket, Crown, Paperclip,
 } from "lucide-react";
 import type { Empresa, EmpresaData } from "../lib/data";
 import { ETAPAS_PEDIDO } from "../lib/data";
@@ -210,6 +212,105 @@ export function Logistica({ d }: P) {
       </Card>
       <p className="text-xs text-slate-400 flex items-center gap-1.5"><Camera className="w-3.5 h-3.5" /> Fotos de conferência da embalagem ficam anexadas a cada envio (demonstração).</p>
       <p className="text-xs text-slate-400 flex items-center gap-1.5"><Check className="w-3.5 h-3.5" /> Etiquetas geradas hoje: {d.agente.numeros.etiquetas}.</p>
+    </div>
+  );
+}
+
+export function Rifas({ d }: P) {
+  const r = d.rifa;
+  const pagos = r.numeros.filter((n) => n.status === "pago");
+  const reservados = r.numeros.filter((n) => n.status === "reservado");
+  const livres = r.totalNumeros - pagos.length - reservados.length;
+  const arrecadado = pagos.length * r.valorNumero;
+  const [sel, setSel] = useState(() => r.numeros.find((n) => n.status === "pago") ?? r.numeros[0]);
+  const porPessoa = new Map<string, { nome: string; numeros: number; pagos: number }>();
+  for (const n of r.numeros) {
+    if (n.status === "livre" || !n.participante) continue;
+    const atual = porPessoa.get(n.participante) ?? { nome: n.participante, numeros: 0, pagos: 0 };
+    atual.numeros += 1;
+    if (n.status === "pago") atual.pagos += 1;
+    porPessoa.set(n.participante, atual);
+  }
+  const ranking = [...porPessoa.values()].sort((a, b) => b.numeros - a.numeros || b.pagos - a.pagos).slice(0, 8);
+  const celula = (s: string, selecionado: boolean) =>
+    s === "pago"
+      ? `bg-gradient-to-br from-emerald-500 to-green-600 text-white ${selecionado ? "ring-2 ring-emerald-800 ring-offset-1" : ""}`
+      : s === "reservado"
+        ? `bg-amber-300 text-amber-900 ${selecionado ? "ring-2 ring-amber-600 ring-offset-1" : ""}`
+        : `bg-slate-100 text-slate-400 hover:bg-slate-200 ${selecionado ? "ring-2 ring-slate-500 ring-offset-1" : ""}`;
+  return (
+    <div className="space-y-4">
+      <PageHeader titulo="Rifas" sub={`${r.nome} · ${moeda(r.valorNumero)} por número · Pix ${r.pix} — o Agente cadastra o participante, reserva o número, confere o comprovante e marca o ✅ (grade de demonstração).`} cor="#f43f5e" />
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <Kpi icon={<CheckCircle2 className="w-5 h-5" />} label="Números pagos" value={pagos.length} color="#22c55e" color2="#15803d" />
+        <Kpi icon={<Clock className="w-5 h-5" />} label="Reservados" value={reservados.length} color="#f59e0b" color2="#d97706" />
+        <Kpi icon={<Ticket className="w-5 h-5" />} label="Livres" value={livres} color="#64748b" color2="#334155" />
+        <Kpi icon={<Sparkles className="w-5 h-5" />} label="Arrecadado" value={moeda(arrecadado)} color="#f43f5e" color2="#be123c" hint={`de ${moeda(r.totalNumeros * r.valorNumero)} possíveis`} />
+      </div>
+      <div className="grid lg:grid-cols-3 gap-3.5 items-start">
+        <Card className="lg:col-span-2">
+          <SectionTitle sub="Toque num número pra ver o participante e o comprovante" right={<Badge tone="pink">{r.status}</Badge>}>Grade de números — {r.totalNumeros}</SectionTitle>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 mb-3 text-[11px] font-semibold text-slate-500">
+            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-gradient-to-br from-emerald-500 to-green-600" /> Pago (✅)</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-amber-300" /> Reservado</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-slate-200" /> Livre</span>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {r.numeros.map((n) => (
+              <button key={n.numero} onClick={() => setSel(n)} title={n.participante ?? "Livre"}
+                className={`w-8 h-8 rounded-lg text-[11px] font-bold flex items-center justify-center transition ${celula(n.status, sel?.numero === n.numero)}`}>
+                {n.numero}
+              </button>
+            ))}
+          </div>
+          <div className="mt-3"><BarraProgresso pct={((pagos.length + reservados.length) / r.totalNumeros) * 100} de="#f43f5e" para="#22c55e" /></div>
+          <p className="text-xs text-slate-400 mt-2">{pagos.length + reservados.length} de {r.totalNumeros} números ocupados — o sorteio acontece assim que fechar todos.</p>
+        </Card>
+        <div className="space-y-3.5">
+          <Card>
+            <SectionTitle sub={sel ? `Número ${sel.numero}` : undefined}>Detalhe do número</SectionTitle>
+            {sel && sel.status !== "livre" ? (
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-extrabold text-slate-800">{sel.participante}</span>
+                  <Badge tone={sel.status === "pago" ? "green" : "amber"}>{sel.status === "pago" ? "Pago ✅" : "Reservado"}</Badge>
+                </div>
+                <div className="text-xs text-slate-500">WhatsApp {sel.whatsapp}</div>
+                {sel.comprovante
+                  ? <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2"><Paperclip className="w-3.5 h-3.5" /> {sel.comprovante}</div>
+                  : <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 bg-amber-50 rounded-xl px-3 py-2"><Clock className="w-3.5 h-3.5" /> Aguardando o comprovante do Pix</div>}
+              </div>
+            ) : (
+              <p className="text-sm text-slate-500">Número <strong className="text-slate-700">{sel?.numero}</strong> livre — é só o participante chamar no grupo, pagar o Pix e o Agente marca aqui.</p>
+            )}
+          </Card>
+          <Card>
+            <SectionTitle sub="Quem mais comprou números nesta rifa">Maiores compradores</SectionTitle>
+            <div className="space-y-2.5">
+              {ranking.map((p, i) => (
+                <div key={p.nome} className="flex items-center gap-2.5">
+                  <span className={`w-6 h-6 rounded-lg text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 ${i === 0 ? "bg-gradient-to-br from-amber-400 to-yellow-600" : "bg-slate-300"}`}>
+                    {i === 0 ? <Crown className="w-3.5 h-3.5" /> : i + 1}
+                  </span>
+                  <span className="flex-1 text-sm font-medium text-slate-700 truncate">{p.nome}</span>
+                  <span className="text-xs font-bold text-slate-500">{p.numeros} números</span>
+                  <Badge tone="green">{p.pagos} pagos</Badge>
+                </div>
+              ))}
+            </div>
+          </Card>
+          <Card>
+            <SectionTitle>Prêmios</SectionTitle>
+            <ul className="space-y-1.5">
+              {r.premios.map((p) => (
+                <li key={p} className="text-[13px] text-slate-600 flex gap-2"><Trophy className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" /> {p}</li>
+              ))}
+            </ul>
+            <p className="text-xs text-slate-400 mt-3">Envio dos prêmios em até 7 dias após o sorteio.</p>
+          </Card>
+        </div>
+      </div>
+      <p className="text-xs text-slate-400 flex items-center gap-1.5"><Info className="w-3.5 h-3.5" /> Participantes e números acima são de demonstração. Na operação real, quem cadastra e atualiza é o Agente, direto no banco de dados.</p>
     </div>
   );
 }

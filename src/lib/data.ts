@@ -14,7 +14,7 @@
 import {
   LayoutDashboard, Bot, Layers, ShoppingCart, MessageCircle, Truck, PackageSearch,
   Wallet, HandCoins, Receipt, ArrowLeftRight, PieChart, ScrollText, Megaphone,
-  FileBarChart, Settings, Trophy, type LucideIcon,
+  FileBarChart, Settings, Trophy, Ticket, type LucideIcon,
 } from "lucide-react";
 
 /* ================= Empresa ================= */
@@ -33,7 +33,7 @@ export const EMPRESAS: Empresa[] = [
 
 /* ============ Árvore de navegação (pastas e subpastas) ============ */
 export type ViewId =
-  | "dashboard" | "agente" | "catalogo" | "vendas" | "atendimento"
+  | "dashboard" | "agente" | "catalogo" | "vendas" | "atendimento" | "rifas"
   | "logistica" | "fornecedores"
   | "receber" | "pagar" | "fluxo" | "dre" | "notas"
   | "campanhas" | "relatorios" | "config";
@@ -62,6 +62,7 @@ export const NAV_TREE: NavNode[] = [
     children: [
       { id: "vendas", label: "Vendas e Pedidos", icon: ShoppingCart, color: "#22c55e", color2: "#16a34a", view: "vendas" },
       { id: "atendimento", label: "Atendimento WhatsApp", icon: MessageCircle, color: "#10b981", color2: "#047857", view: "atendimento" },
+      { id: "rifas", label: "Rifas", icon: Ticket, color: "#f43f5e", color2: "#be123c", view: "rifas" },
     ],
   },
   {
@@ -130,6 +131,64 @@ export interface PedidoVenda {
   pix: "Confirmado" | "Aguardando" | "Cartão";
   etapa: 0 | 1 | 2 | 3 | 4; data: string;
 }
+export interface RifaNumero {
+  numero: number;
+  status: "livre" | "reservado" | "pago";
+  participante?: string;
+  whatsapp?: string;
+  comprovante?: string;
+}
+export interface Rifa {
+  nome: string;
+  valorNumero: number;
+  totalNumeros: number;
+  pix: string;
+  status: string;
+  premios: string[];
+  numeros: RifaNumero[];
+}
+/* Gera a grade de exemplo da rifa (demonstração): ~150 números ocupados,
+   nomes fictícios — a rifa de verdade vive no banco, via API do Agente. */
+function gerarRifaExemplo(): Rifa {
+  const nomes = [
+    "MK", "Thiago Fernando", "Edylton", "Professor Fernando", "Tiago Lima", "Giliard",
+    "Barteli", "Carrumba", "Adriano (21)", "Gustavo", "Diego", "Marsal",
+    "Moises", "Fernando Souza", "Wilson", "Cassio", "Vitor G", "Marco Almeida",
+    "Juliano", "Brenão", "Carlos Morais", "Alexandre Rocha", "Diogo Fonseca", "Rafael",
+  ];
+  const numeros: RifaNumero[] = [];
+  let ocupados = 0;
+  for (let n = 1; n <= 500; n++) {
+    if ((n * 37) % 10 < 3 && ocupados < 152) {
+      ocupados++;
+      const nome = nomes[(n * 13 + ocupados) % nomes.length];
+      const pago = n % 3 !== 0;
+      numeros.push({
+        numero: n,
+        status: pago ? "pago" : "reservado",
+        participante: nome,
+        whatsapp: "+55 16 9••••-" + String(1000 + ((n * 29) % 9000)),
+        comprovante: pago ? "Comprovante Pix · Mercado Pago (exemplo)" : undefined,
+      });
+    } else {
+      numeros.push({ numero: n, status: "livre" });
+    }
+  }
+  return {
+    nome: "Rifa de Natal — Véio Ranzinza",
+    valorNumero: 20,
+    totalNumeros: 500,
+    pix: "16716737863 (Marcelo Coimbra — Mercado Pago)",
+    status: "Ativa — vendendo",
+    premios: [
+      "1º ao 10º: Pasta BRA 1040 bolsos (com zíper)",
+      "11º ao 20º: 2 dispensers cada",
+      "21º, 22º e 23º: Caixa lacrada Copa 2010",
+      "Top compradores: 50 pacotes Copa 2010 · 3 dispensers · Pasta BRA + 20 pacotes 2018",
+    ],
+    numeros,
+  };
+}
 export interface Conversa {
   nome: string; canal: "WhatsApp" | "Instagram" | "Facebook" | "TikTok";
   assunto: string; hora: string;
@@ -178,6 +237,7 @@ export interface EmpresaData {
   maisProcuradas: { nome: string; buscas: number }[];
   catalogo: Figurinha[];
   pedidos: PedidoVenda[];
+  rifa: Rifa;
   conversas: Conversa[];
   envios: Envio[];
   fornecedores: Fornecedor[];
@@ -238,6 +298,7 @@ export const DADOS: Record<string, EmpresaData> = {
       { numero: "#1046", cliente: "Patrícia S.", item: "Álbum completo — Copa América 1995", valor: 890, canal: "Facebook", pix: "Confirmado", etapa: 1, data: "Hoje, 11:52" },
       { numero: "#1047", cliente: "André V.", item: "Copos do Velho Ranzinza (x4)", valor: 236, canal: "WhatsApp", pix: "Cartão", etapa: 2, data: "Hoje, 12:20" },
     ],
+    rifa: gerarRifaExemplo(),
     conversas: [
       { nome: "João Carlos T.", canal: "WhatsApp", assunto: "Quer fechar a do Ronaldo 2002 — Agente enviou o Pix e aguarda o comprovante", hora: "11:15", status: "Em atendimento", peloAgente: true },
       { nome: "Camila R.", canal: "Instagram", assunto: "Perguntou se tem figurinha do Fortaleza antiga — Agente consultou o catálogo e respondeu", hora: "11:02", status: "Respondida", peloAgente: true },
